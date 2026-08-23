@@ -1,3 +1,4 @@
+import random
 import os
 import json
 import mlflow
@@ -53,6 +54,12 @@ def evaluate(model, loader, device):
 
 
 def main():
+    random.seed(42)
+    torch.manual_seed(42)
+
+    if torch.backends.mps.is_available():
+        torch.mps.manual_seed(42)
+
     epochs = int(os.getenv("EPOCHS", "5")); lr=float(os.getenv("LR", "0.001"))
     if torch.cuda.is_available():
         device = "cuda"
@@ -67,7 +74,15 @@ def main():
     mlflow.set_experiment("cats-dogs-classification")
     train_losses=[]; val_accs=[]
     with mlflow.start_run():
-        mlflow.log_params({"epochs":epochs,"lr":lr,"batch_size":32,"image_size":224,"model":"SimpleCNN"})
+        mlflow.log_params({
+            "epochs": epochs,
+            "lr": lr,
+            "batch_size": 32,
+            "image_size": 224,
+            "model": "SimpleCNN",
+            "device": device,
+            "seed": 42
+        })
         for epoch in range(epochs):
             model.train(); running=0.0
             for x,y in train_loader:

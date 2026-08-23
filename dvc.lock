@@ -18,3 +18,24 @@ stages:
       md5: fb1c36def5225f7de586c77ac25b0723.dir
       size: 235030526
       nfiles: 24998
+  train:
+    cmd: python src/train.py
+    deps:
+    - path: data/processed
+      hash: md5
+      md5: fb1c36def5225f7de586c77ac25b0723.dir
+      size: 235030526
+      nfiles: 24998
+    - path: src/train.py
+      hash: md5
+      md5: 3fdff3b3df2e6398b970d9070449bb2d
+      size: 4645
+    outs:
+    - path: artifacts/metrics.json
+      hash: md5
+      md5: 3470e971efa75bb6a6272f6c9c0fedcb
+      size: 107
+    - path: models/cats_dogs_cnn.pt
+      hash: md5
+      md5: a9fb170f5d6e8cf5fc446a736c273c6d
+      size: 98785
