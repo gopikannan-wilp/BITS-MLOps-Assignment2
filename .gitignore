@@ -1,0 +1,44 @@
+.venv/
+__pycache__/
+.pytest_cache/
+mlruns/
+data/raw/
+data/processed/
+*.pyc
+.DS_Store
+
+# Python virtual environment
+.ml_ops_asgn2/
+.venv/
+
+# macOS
+.DS_Store
+**/.DS_Store
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# MLflow local tracking
+mlruns/
+
+# IDE
+.vscode/
+
+# Python virtual environments
+.ml_ops_asgn2/
+.venv/
+
+# macOS
+.DS_Store
+**/.DS_Store
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# MLflow local files
+mlruns/
+
+# VS Code
+.vscode/

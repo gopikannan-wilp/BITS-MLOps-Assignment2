@@ -1,0 +1,6 @@
+image_id,true_label,predicted_label,cat_probability,dog_probability,correct
+sample_001,cat,,,,
+sample_002,dog,,,,
+sample_003,cat,,,,
+sample_004,dog,,,,
+sample_005,cat,,,,

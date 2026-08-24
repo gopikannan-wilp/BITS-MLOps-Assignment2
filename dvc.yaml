@@ -1,0 +1,17 @@
+stages:
+  preprocess:
+    cmd: python scripts/prepare_data.py
+    deps:
+      - data/raw
+      - scripts/prepare_data.py
+    outs:
+      - data/processed
+  train:
+    cmd: python src/train.py
+    deps:
+      - data/processed
+      - src/train.py
+    outs:
+      - models/cats_dogs_cnn.pt
+    metrics:
+      - artifacts/metrics.json
