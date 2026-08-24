@@ -26,7 +26,7 @@ jobs:
         with:
           context: .
           push: ${{ github.event_name == 'push' }}
-          tags: ghcr.io/${{ github.repository }}:${{ github.sha }},ghcr.io/${{ github.repository }}:latest
+          tags: ghcr.io/gopikannan-wilp/bits-mlops-assignment2:${{ github.sha }},ghcr.io/gopikannan-wilp/bits-mlops-assignment2:latest
   deploy:
     if: false
     needs: ci
