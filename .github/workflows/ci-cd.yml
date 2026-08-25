@@ -29,24 +29,59 @@ jobs:
           push: ${{ github.event_name == 'push' }}
           tags: ghcr.io/gopikannan-wilp/bits-mlops-assignment2:${{ github.sha }},ghcr.io/gopikannan-wilp/bits-mlops-assignment2:latest
   deploy:
-    if: false
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     needs: ci
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, macOS, ARM64]
+
     steps:
       - uses: actions/checkout@v4
-      - name: Configure kubeconfig
+
+      - name: Verify local Kubernetes environment
         run: |
-          mkdir -p ~/.kube
-          echo "${KUBE_CONFIG}" | base64 -d > ~/.kube/config
-        env:
-          KUBE_CONFIG: ${{ secrets.KUBE_CONFIG }}
-      - name: Deploy new image
+          echo "Checking Minikube..."
+          minikube status
+          echo "Checking Kubernetes..."
+          kubectl get nodes
+
+      - name: Login to GitHub Container Registry
         run: |
-          sed -i "s#ghcr.io/OWNER/REPO:latest#ghcr.io/${GITHUB_REPOSITORY}:${GITHUB_SHA}#" k8s/deployment.yaml
-          kubectl apply -f k8s/deployment.yaml
-          kubectl rollout status deployment/cats-dogs-api --timeout=120s
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io \
+            -u "${{ github.actor }}" \
+            --password-stdin
+
+      - name: Pull ARM64 image
+        run: |
+          docker pull --platform=linux/arm64 \
+            ghcr.io/gopikannan-wilp/bits-mlops-assignment2:${GITHUB_SHA}
+
+      - name: Load image into Minikube
+        run: |
+          minikube image load \
+            ghcr.io/gopikannan-wilp/bits-mlops-assignment2:${GITHUB_SHA}
+
+      - name: Deploy new image to Kubernetes
+        run: |
+          kubectl set image deployment/cats-dogs-api \
+            api=ghcr.io/gopikannan-wilp/bits-mlops-assignment2:${GITHUB_SHA}
+
+          kubectl rollout status deployment/cats-dogs-api \
+            --timeout=180s
+
+      - name: Verify deployment
+        run: |
+          kubectl get pods
+          kubectl get svc cats-dogs-service
+
       - name: Smoke test
         run: |
-          kubectl port-forward svc/cats-dogs-service 8000:80 >/tmp/pf.log 2>&1 &
+          kubectl port-forward \
+            svc/cats-dogs-service 18000:80 \
+            >/tmp/cats-dogs-port-forward.log 2>&1 &
+
+          PF_PID=$!
+          trap "kill $PF_PID 2>/dev/null || true" EXIT
+
           sleep 5
-          BASE_URL=http://localhost:8000 ./scripts/smoke_test.sh
+
+          BASE_URL=http://127.0.0.1:18000 \
+            ./scripts/smoke_test.sh
