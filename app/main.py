@@ -39,7 +39,14 @@ async def predict(file: UploadFile=File(...)):
         img=Image.open(io.BytesIO(await file.read())).convert("RGB"); x=transform(img).unsqueeze(0)
         with torch.no_grad(): probs=torch.softmax(model(x),dim=1)[0]
         idx=int(torch.argmax(probs)); result={"label":classes[idx],"probabilities":{classes[i]:round(float(probs[i]),6) for i in range(len(classes))}}
-        COUNTERS["predictions_total"]+=1; log.info("prediction label=%s latency_pending",result["label"]); return result
+        COUNTERS["predictions_total"] += 1
+        elapsed = time.perf_counter() - start
+        log.info(
+            "prediction label=%s latency_seconds=%.6f",
+            result["label"],
+            elapsed
+        )
+        return result
     except Exception as e:
         COUNTERS["errors_total"]+=1; raise HTTPException(400,f"Invalid image: {e}")
     finally:
