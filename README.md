@@ -106,37 +106,7 @@ The FastAPI service logs each prediction without recording uploaded image conten
 
 For post-deployment model-performance evidence, send a small labeled test batch, save predicted labels, compare with true labels, and calculate accuracy/F1. A screenshot/table of the batch should be included in the submission report.
 
-## 10. Evidence/screenshots to capture
-1. Git repository + DVC tracking.
-2. Dataset split folders.
-3. MLflow experiment list and one run showing params/metrics.
-4. MLflow confusion matrix/training curve artifacts.
-5. `pytest` passing.
-6. Docker image build.
-7. Local `/health` and `/predict` response.
-8. GitHub Actions CI success.
-9. GHCR published image/tag.
-10. Kubernetes pods/service and rollout.
-11. Smoke test success.
-12. `/metrics` output and application logs.
-13. Small post-deployment labeled evaluation batch.
 
-## 11. <5 minute demonstration script
-**0:00-0:35 - Problem and repository**: Explain Cats vs Dogs pet-adoption classifier, show source structure, Git and DVC.
-
-**0:35-1:15 - Model + MLflow**: Show preprocessing 224x224, 80/10/10 split, augmentation, SimpleCNN, then MLflow params, metrics, confusion matrix and model artifact.
-
-**1:15-2:00 - Tests + FastAPI**: Run `pytest -q`; call `/health`; submit an image to `/predict`; show probabilities.
-
-**2:00-2:35 - Docker**: Show Dockerfile, image build/container, and health/prediction from container.
-
-**2:35-3:30 - CI**: Push a small README/code change; show Actions checkout -> dependencies -> tests -> Docker build -> GHCR publish.
-
-**3:30-4:20 - CD/Kubernetes**: Show Deployment/Service YAML, automatic rollout and `kubectl get pods,svc`; show smoke-test result.
-
-**4:20-4:50 - Monitoring**: Call predictions, show logs and `/metrics` request count/latency; show small labeled post-deploy result set.
-
-**4:50-5:00 - Close**: State that code, DVC/CI/CD/Docker/Kubernetes configuration and trained artifact are included in the final ZIP.
 
 ## Submission note
 Do not commit the full Kaggle dataset to ordinary Git. Store it using DVC (with a configured remote where applicable). Include the trained `.pt` model in the final academic ZIP if required by the evaluator; GitHub can keep it in a release/object store/DVC depending on size.
